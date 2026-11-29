@@ -5,14 +5,13 @@ EnumerateBackwardKeys=
 EnumerateSkipFirst=False
 
 [Hotkey/TriggerKeys]
-0=Control+Shift+Shift_L
-1=Control+space
+0=Control+space
+1=Super+space
+2=Control+Shift+Shift_L
 
 [Hotkey/AltTriggerKeys]
-0=Shift_L
 
 [Hotkey/EnumerateGroupForwardKeys]
-0=Super+space
 
 [Behavior]
 ActiveByDefault=True

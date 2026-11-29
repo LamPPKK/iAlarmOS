@@ -123,10 +123,21 @@ configure_and_connect_warp() {
         warp-cli tunnel ip add-range "$cidr" >/dev/null 2>&1 || true
     done
 
-    warp-cli connect || true
-
     if systemctl --user list-unit-files warp-taskbar.service 2>/dev/null | grep -q warp-taskbar; then
         systemctl --user enable --now warp-taskbar 2>/dev/null || true
+        sleep 2
+    fi
+
+    warp-cli connect || true
+    for _ in {1..15}; do
+        if warp-cli status 2>/dev/null | grep -q 'Connected'; then
+            break
+        fi
+        sleep 1
+    done
+    sleep 2
+    if ! warp-cli status 2>/dev/null | grep -q 'Connected'; then
+        warp-cli connect || true
     fi
 
     warp-cli status || true

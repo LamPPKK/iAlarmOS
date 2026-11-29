@@ -35,6 +35,9 @@ install -Dm0644 "$local_cfg/autostart/org.fcitx.Fcitx5.desktop" "$HOME/.config/a
 
 if command -v kwriteconfig6 >/dev/null 2>&1; then
     kwriteconfig6 --file kwinrc --group Wayland --key InputMethod /usr/share/applications/org.fcitx.Fcitx5.desktop || true
+    # Disable KDE's XKB layout switcher shortcuts so Toshy/Fcitx5 Ctrl+Space works without conflict
+    kwriteconfig6 --file kglobalshortcutsrc --group "KDE Keyboard Layout Switcher" --key "Switch to Last-Used Keyboard Layout" "none,Meta+Alt+L,Switch to Last-Used Keyboard Layout" || true
+    kwriteconfig6 --file kglobalshortcutsrc --group "KDE Keyboard Layout Switcher" --key "Switch to Next Keyboard Layout" "none,Meta+Alt+K,Switch to Next Keyboard Layout" || true
 fi
 
 if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then

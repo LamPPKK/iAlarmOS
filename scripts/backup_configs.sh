@@ -37,6 +37,29 @@ copy_if_exists "/etc/udev/rules.d/70-toshy-keymapper-input.rules" "$REPO_DIR/con
 copy_if_exists "/etc/libinput/local-overrides.quirks" "$REPO_DIR/configs/keyboard/local-overrides.quirks" 0644
 copy_if_exists "/etc/modules-load.d/uinput.conf" "$REPO_DIR/configs/keyboard/uinput.conf" 0644
 
+copy_if_exists "$HOME/.config/kwinrc" "$REPO_DIR/configs/kde/kwinrc" 0644
+copy_if_exists "$HOME/.config/kglobalshortcutsrc" "$REPO_DIR/configs/kde/kglobalshortcutsrc" 0644
+copy_if_exists "$HOME/.bashrc" "$REPO_DIR/configs/shell/.bashrc" 0644
+
+toshy_db="$HOME/.config/toshy/toshy_user_preferences.sqlite"
+if [[ -f "$toshy_db" ]] && command -v python3 >/dev/null 2>&1; then
+    mkdir -p "$REPO_DIR/configs/toshy"
+    python3 - "$toshy_db" "$REPO_DIR/configs/toshy/preferences.json" <<'PYEOF'
+import json
+import sqlite3
+import sys
+
+db_path, out_path = sys.argv[1], sys.argv[2]
+with sqlite3.connect(db_path) as con:
+    rows = con.execute("SELECT name, value FROM config_preferences ORDER BY name").fetchall()
+data = {name: value for name, value in rows}
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PYEOF
+    printf '  [OK] %s -> configs/toshy/preferences.json\n' "$toshy_db"
+fi
+
 mkdir -p "$REPO_DIR/configs/packages"
 pacman -Qqen | LC_ALL=C sort > "$REPO_DIR/configs/packages/pacman-explicit.txt"
 pacman -Qqm | LC_ALL=C sort > "$REPO_DIR/configs/packages/pacman-foreign.txt"

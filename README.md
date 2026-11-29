@@ -9,13 +9,17 @@ Personal configuration repository and modular setup/restore toolkit for **Arch L
 ```text
 iAlarmOS/
 ├── install_ialarmos.sh               # Interactive menu & CLI entrypoint
+├── SHORTCUTS.md                      # Active macOS, KDE Plasma 6 & Fcitx5 shortcut reference
 ├── pkgbuilds/
 │   └── cloudflare-warp-bin-arm64/    # Official ARM64 .deb -> Arch PKGBUILD (2026.8.2115.0)
 ├── configs/
 │   ├── fcitx5/                       # Fcitx5 + Unikey config, Wayland env, autostart
+│   ├── kde/                          # kwinrc & kglobalshortcutsrc snapshots
 │   ├── keyboard/                     # Toshy udev rules, libinput DWT quirk, uinput module
 │   ├── network/                      # systemd-resolved DoT & fallback resolv.conf
-│   └── packages/                     # pacman-explicit.txt, pacman-foreign.txt, flatpak-apps.txt
+│   ├── packages/                     # pacman-explicit.txt, pacman-foreign.txt, flatpak-apps.txt
+│   ├── shell/                        # .bashrc snapshot
+│   └── toshy/                        # Toshy user preferences JSON export
 └── scripts/
     ├── setup_warp_dot.sh             # Build/install WARP ARM64, configure DoT & Meta split-tunnel
     ├── setup_unikey.sh               # Install & restore Fcitx5 + Unikey for KDE Wayland
@@ -24,6 +28,8 @@ iAlarmOS/
     ├── backup_configs.sh             # Re-snapshot live configs and package lists into configs/
     └── system_doctor.sh              # Read-only health, WARP, DoT, Fcitx5 & Toshy diagnostics
 ```
+
+See [SHORTCUTS.md](SHORTCUTS.md) for the complete active macOS, KDE Plasma 6, and Fcitx5-Unikey shortcut table.
 
 ---
 
