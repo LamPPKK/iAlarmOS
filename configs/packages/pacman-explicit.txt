@@ -46,6 +46,7 @@ fcitx5-unikey
 firefox
 gamemode
 git
+github-cli
 gobject-introspection
 gst-plugin-pipewire
 iio-sensor-proxy-aurora
