@@ -1,0 +1,8 @@
+*.bak
+*.log
+*.tmp
+*.deb
+*.pkg.tar.*
+pkgbuilds/**/src/
+pkgbuilds/**/pkg/
+.DS_Store

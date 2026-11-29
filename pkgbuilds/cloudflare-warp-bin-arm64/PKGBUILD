@@ -1,0 +1,83 @@
+pkgname=cloudflare-warp-bin
+pkgver=2026.8.2115.0
+pkgrel=1
+pkgdesc="Cloudflare Warp Client"
+arch=('aarch64')
+url="https://1.1.1.1"
+license=('unknown')
+depends=(
+    'at-spi2-core'
+    'ayatana-ido'
+    'cairo'
+    'curl'
+    'dbus'
+    'fontconfig'
+    'gdk-pixbuf2'
+    'glib2'
+    'glibc'
+    'gtk3'
+    'harfbuzz'
+    'hicolor-icon-theme'
+    'libayatana-appindicator'
+    'libayatana-indicator'
+    'libdbusmenu-glib'
+    'libepoxy'
+    'libgcc'
+    'libpcap'
+    'libsoup3'
+    'libstdc++'
+    'nftables'
+    'nspr'
+    'nss'
+    'pango'
+    'tpm2-tss'
+    'webkit2gtk-4.1'
+    'zlib'
+)
+makedepends=('chrpath')
+provides=('warp-cli' 'warp-diag' 'warp-svc')
+conflicts=('cloudflare-warp')
+options=('!strip')
+install="cloudflare-warp-bin.install"
+source=("${pkgname}-${pkgver}.deb::https://pkg.cloudflareclient.com/pool/resolute/main/c/cloudflare-warp/cloudflare-warp_${pkgver}_arm64.deb")
+sha256sums=('e45df2c0a7ad45668f66ac73089f889fb6aaec2f63f300e68d5aa1665d1cdb78')
+
+prepare() {
+    shopt -s nullglob
+    mkdir -p build
+    bsdtar -xf data.tar.* -C build
+
+    if [[ -f build/lib/systemd/system/warp-svc.service ]]; then
+        sed -e "s%ExecStart=/bin/warp-svc%ExecStart=/usr/bin/warp-svc%" \
+            -i build/lib/systemd/system/warp-svc.service
+    fi
+    if [[ -f build/usr/lib/systemd/user/warp-taskbar.service ]]; then
+        sed -e "s%ExecStart=/bin/warp-taskbar%ExecStart=/usr/bin/warp-taskbar%" \
+            -e "s%BindsTo=graphical-session.target%PartOf=graphical-session.target%" \
+            -i build/usr/lib/systemd/user/warp-taskbar.service
+    fi
+
+    for f in build/usr/lib/warp/lib/crashpad_handler build/usr/lib/warp/lib/libdartjni.so; do
+        if [[ -f "$f" ]]; then
+            chrpath --delete "$f" || true
+        fi
+    done
+    local plugins=(build/usr/lib/warp/lib/*plugin.so)
+    if (( ${#plugins[@]} > 0 )); then
+        chrpath --replace /usr/lib/warp/lib "${plugins[@]}" || true
+    fi
+}
+
+package() {
+    for d in etc usr; do
+        if [[ -d "build/$d" ]]; then
+            cp -R "build/$d" "${pkgdir}"
+        fi
+    done
+    mkdir -p "${pkgdir}/usr"
+    for d in bin lib; do
+        if [[ -d "build/$d" ]]; then
+            cp -R "build/$d" "${pkgdir}/usr"
+        fi
+    done
+}

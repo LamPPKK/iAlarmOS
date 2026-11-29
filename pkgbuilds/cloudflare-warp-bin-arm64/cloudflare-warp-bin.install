@@ -1,0 +1,11 @@
+post_install() {
+    setcap CAP_NET_ADMIN=+ei /usr/bin/warp-svc
+}
+
+post_upgrade() {
+    setcap CAP_NET_ADMIN=+ei /usr/bin/warp-svc
+}
+
+post_remove() {
+    echo "==> If warp-svc.service was enabled, run: sudo systemctl disable warp-svc.service"
+}
