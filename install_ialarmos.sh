@@ -19,14 +19,18 @@ show_usage() {
 Usage: install_ialarmos.sh [OPTION]
 
 Options:
-  --all         Restore full setup (Network/WARP + Unikey + Mac Keyboard + Apps)
-  --network     Configure systemd-resolved DoT & Cloudflare WARP (ARM64)
-  --unikey      Install & restore Fcitx5 + Unikey configs
-  --mac-keys    Install Toshy for macOS Command shortcuts on KDE Wayland
-  --apps        Install core pacman & Flatpak apps (supports --brave, --antigravity)
-  --backup      Re-snapshot live system/user configs and package lists into configs/
-  --doctor      Run read-only diagnostics for Arch Linux ARM / Aurora
-  -h, --help    Show this help message
+  --all          Restore full setup (Network + Unikey + Mac Keys + SteamacOS + Apps + GUI App + Doctor)
+  --network      Configure systemd-resolved DoT & Cloudflare WARP (ARM64)
+  --unikey       Install & restore Fcitx5 + Unikey configs
+  --mac-keys     Install Toshy for macOS Command shortcuts on KDE Wayland
+  --steamacos    Build & install SteamacOS Game Mode (KWin + Gamescope + Steam ARM64)
+  --apps         Install core pacman & Flatpak apps (supports --brave, --antigravity)
+  --update       Update system packages (pacman -Syu) and Flatpaks
+  --backup       Re-snapshot live system/user configs and package lists into configs/
+  --doctor       Run read-only diagnostics for Arch Linux ARM / Aurora
+  --install-app  Install the iAlarmOS GTK4/Adwaita desktop app & CLI launchers
+  --gui          Install (if needed) and launch the iAlarmOS Control Center app
+  -h, --help     Show this help message
 EOF
 }
 
@@ -35,6 +39,14 @@ run_helper() {
     shift || true
     [[ -x "$helper" ]] || die "Missing executable helper: $helper"
     "$helper" "$@"
+}
+
+launch_gui() {
+    local app_bin="$HOME/.local/bin/ialarmos-app"
+    if [[ ! -x "$app_bin" ]]; then
+        run_helper "install_gui_app.sh"
+    fi
+    exec "$app_bin" "$@"
 }
 
 show_menu() {
@@ -46,14 +58,17 @@ show_menu() {
   [1] Network: DNS-over-TLS & Cloudflare WARP (ARM64 + Meta Split-Tunnel)
   [2] Vietnamese Input: Fcitx5 + Unikey (Telex / KDE Wayland)
   [3] macOS Keyboard: Toshy + KWin Scripts (Cmd+C/V/Tab/Space)
-  [4] Core & Flatpak Apps (git, aurora/steam, firefox, GitHub Desktop, VLC...)
-  [5] Full Restore (All of 1 + 2 + 3 + 4, then Doctor)
-  [6] Backup Live Configs & Package Lists into Repo (configs/)
-  [7] System Doctor (Read-only Health & Connectivity Check)
+  [4] SteamacOS Game Mode (KWin + Gamescope + Steam ARM64)
+  [5] Core & Flatpak Apps (git, aurora/steam, firefox, GitHub Desktop, VLC...)
+  [6] Full Restore (All of 1..5 + Desktop App + Doctor)
+  [7] System Update (pacman -Syu + Flatpak)
+  [8] Backup Live Configs & Package Lists into Repo (configs/)
+  [9] System Doctor (Read-only Health & Connectivity Check)
+  [A] Open iAlarmOS GUI Control Center App
   [0] Exit
 ===================================================================
 EOF
-    printf 'Please enter your choice [0-7]: '
+    printf 'Please enter your choice [0-9/A]: '
 }
 
 dispatch_action() {
@@ -69,21 +84,35 @@ dispatch_action() {
         --mac-keys|-3)
             run_helper "setup_mac_keyboard.sh"
             ;;
-        --apps|-4)
+        --steamacos|-4)
+            run_helper "setup_steamacos.sh"
+            ;;
+        --apps|-5)
             run_helper "setup_apps.sh" "$@"
             ;;
-        --all|-5)
+        --all|-6)
             run_helper "setup_warp_dot.sh"
             run_helper "setup_unikey.sh"
             run_helper "setup_mac_keyboard.sh"
+            run_helper "setup_steamacos.sh"
             run_helper "setup_apps.sh" "$@"
+            run_helper "install_gui_app.sh"
             run_helper "system_doctor.sh"
             ;;
-        --backup|-6)
+        --update|-7)
+            run_helper "update_system.sh"
+            ;;
+        --backup|-8)
             run_helper "backup_configs.sh"
             ;;
-        --doctor|--status|-7)
+        --doctor|--status|-9)
             run_helper "system_doctor.sh"
+            ;;
+        --install-app)
+            run_helper "install_gui_app.sh"
+            ;;
+        --gui|-a|-A)
+            launch_gui "$@"
             ;;
         --help|-h)
             show_usage
@@ -120,10 +149,13 @@ main() {
             1) dispatch_action "--network" ;;
             2) dispatch_action "--unikey" ;;
             3) dispatch_action "--mac-keys" ;;
-            4) dispatch_action "--apps" ;;
-            5) dispatch_action "--all" ;;
-            6) dispatch_action "--backup" ;;
-            7) dispatch_action "--doctor" ;;
+            4) dispatch_action "--steamacos" ;;
+            5) dispatch_action "--apps" ;;
+            6) dispatch_action "--all" ;;
+            7) dispatch_action "--update" ;;
+            8) dispatch_action "--backup" ;;
+            9) dispatch_action "--doctor" ;;
+            a|A) dispatch_action "--gui" ;;
             0|q|Q)
                 printf '\nExiting.\n'
                 break

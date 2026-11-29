@@ -1,2 +1,3 @@
 brave-origin-bin
 cloudflare-warp-bin
+steamacos-session

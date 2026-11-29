@@ -3,6 +3,8 @@
 *.tmp
 *.deb
 *.pkg.tar.*
+__pycache__/
+*.pyc
 pkgbuilds/**/src/
 pkgbuilds/**/pkg/
 .DS_Store

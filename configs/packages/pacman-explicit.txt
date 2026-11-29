@@ -45,6 +45,7 @@ fcitx5-qt
 fcitx5-unikey
 firefox
 gamemode
+gamescope
 git
 github-cli
 gobject-introspection
