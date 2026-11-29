@@ -65,6 +65,16 @@ Keymapping is managed by **Toshy** (`xwaykeyz`) with `override_kbtype = Auto-Ada
 
 ---
 
-## 7. Quick Management
+## 7. Restart to macOS (Apple Silicon / `aurora-bless`)
+| Shortcut / Trigger | Action | Notes |
+| :--- | :--- | :--- |
+| `Cmd + Space` -> `Restart to macOS` | Bless macOS for next boot & reboot immediately | Application Launcher entry (`~/.local/share/applications/reboot-macos.desktop`) |
+| `Ctrl + Alt + Del` -> **Restart to macOS** (or `M`) | Reboot once into macOS from KDE Plasma Logout screen | Patched into `LogoutControls.qml`; re-applied on Plasma updates via `/etc/pacman.d/hooks/99-plasma-macos-reboot.hook` |
+| `reboot-to-macos` | Bless macOS for next boot & reboot immediately | Runs `sudo -n /usr/bin/aurora-bless --next --set-boot-macos --yes` then `qdbus6` / `systemctl reboot` |
+| `reboot-to-macos --bless-only` | Bless macOS for next boot without rebooting | Useful when chaining with Plasma's `rebootRequested()` or manual restart |
+
+---
+
+## 8. Quick Management
 - Run `toshy-gui` (or click **Toshy Tray**) to toggle keymapping or configure per-device keyboard type (e.g. built-in `Apple SPI Keyboard` vs external wireless keyboard).
 - Run `toshy-devices` to list connected input devices seen by `xwaykeyz`.

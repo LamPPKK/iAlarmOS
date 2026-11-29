@@ -47,6 +47,7 @@ iAlarmOS/
 │   ├── fcitx5/                       # Fcitx5 + Unikey config, Wayland env, autostart
 │   ├── kde/                          # kwinrc & kglobalshortcutsrc snapshots
 │   ├── keyboard/                     # Toshy udev rules, libinput DWT quirk, uinput module
+│   ├── macos-reboot/                 # reboot-to-macos, desktop entry, Plasma logout patch & hook
 │   ├── network/                      # systemd-resolved DoT & fallback resolv.conf
 │   ├── packages/                     # pacman-explicit.txt, pacman-foreign.txt, flatpak-apps.txt
 │   ├── shell/                        # .bashrc snapshot
@@ -56,6 +57,7 @@ iAlarmOS/
     ├── setup_warp_dot.sh             # Build/install WARP ARM64, configure DoT & Meta split-tunnel
     ├── setup_unikey.sh               # Install & restore Fcitx5 + Unikey for KDE Wayland
     ├── setup_mac_keyboard.sh         # Install Toshy + KWin scripts for macOS Command shortcuts
+    ├── setup_macos_reboot.sh         # Install Restart to macOS shortcut, KDE Logout button & hook
     ├── setup_steamacos.sh            # Build & install SteamacOS Game Mode (KWin + Gamescope)
     ├── setup_apps.sh                 # Install core pacman & Flatpak apps
     ├── update_system.sh              # Full pacman -Syu & Flatpak system/user updater
@@ -83,9 +85,10 @@ ialarmos-app                   # Launch GTK4/Libadwaita Control Center GUI
 | `--network` | Install/configure `systemd-resolved` DNS-over-TLS and Cloudflare WARP (`aarch64`) with Meta/Facebook split-tunnel. |
 | `--unikey` | Install `fcitx5` + `fcitx5-unikey` and restore configs + KDE Plasma 6 Wayland input method setting. |
 | `--mac-keys` | Install Toshy + KWin scripts for macOS-style `Cmd` shortcuts on KDE Plasma 6 Wayland. |
+| `--macos-reboot` | Install **Restart to macOS** (`reboot-to-macos`, desktop launcher, `sudoers` NOPASSWD rule, KDE Plasma Logout button & pacman hook). |
 | `--steamacos` | Build & install `steamacos-session` (`KWin` + `Gamescope` + native ARM64 Steam Game Mode). |
 | `--apps [--brave] [--antigravity]` | Install core pacman packages (`git`, `aurora/steam`, `firefox`, `dolphin`, `konsole`) and Flatpak apps. |
-| `--all` | Run `--network`, `--unikey`, `--mac-keys`, `--steamacos`, `--apps`, `--install-app`, and `--doctor`. |
+| `--all` | Run `--network`, `--unikey`, `--mac-keys`, `--macos-reboot`, `--steamacos`, `--apps`, `--install-app`, and `--doctor`. |
 | `--update` | Run full system update (`pacman -Syu` + Flatpak system/user). |
 | `--backup` | Re-snapshot live user/system configs and installed package lists into `configs/`. |
 | `--doctor` | Run read-only system, network, WARP, Fcitx5, and Toshy diagnostics. |

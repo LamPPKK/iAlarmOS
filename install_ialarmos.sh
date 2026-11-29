@@ -19,10 +19,11 @@ show_usage() {
 Usage: install_ialarmos.sh [OPTION]
 
 Options:
-  --all          Restore full setup (Network + Unikey + Mac Keys + SteamacOS + Apps + GUI App + Doctor)
+  --all          Restore full setup (Network + Unikey + Mac Keys + macOS Reboot + SteamacOS + Apps + GUI App + Doctor)
   --network      Configure systemd-resolved DoT & Cloudflare WARP (ARM64)
   --unikey       Install & restore Fcitx5 + Unikey configs
   --mac-keys     Install Toshy for macOS Command shortcuts on KDE Wayland
+  --macos-reboot Install Restart to macOS shortcut, KDE Plasma logout button & hook
   --steamacos    Build & install SteamacOS Game Mode (KWin + Gamescope + Steam ARM64)
   --apps         Install core pacman & Flatpak apps (supports --brave, --antigravity)
   --update       Update system packages (pacman -Syu) and Flatpaks
@@ -64,11 +65,12 @@ show_menu() {
   [7] System Update (pacman -Syu + Flatpak)
   [8] Backup Live Configs & Package Lists into Repo (configs/)
   [9] System Doctor (Read-only Health & Connectivity Check)
+  [M] Restart to macOS Shortcut (aurora-bless + KDE Logout Button + Hook)
   [A] Open iAlarmOS GUI Control Center App
   [0] Exit
 ===================================================================
 EOF
-    printf 'Please enter your choice [0-9/A]: '
+    printf 'Please enter your choice [0-9/M/A]: '
 }
 
 dispatch_action() {
@@ -84,6 +86,9 @@ dispatch_action() {
         --mac-keys|-3)
             run_helper "setup_mac_keyboard.sh"
             ;;
+        --macos-reboot|-m|-M)
+            run_helper "setup_macos_reboot.sh"
+            ;;
         --steamacos|-4)
             run_helper "setup_steamacos.sh"
             ;;
@@ -94,6 +99,7 @@ dispatch_action() {
             run_helper "setup_warp_dot.sh"
             run_helper "setup_unikey.sh"
             run_helper "setup_mac_keyboard.sh"
+            run_helper "setup_macos_reboot.sh"
             run_helper "setup_steamacos.sh"
             run_helper "setup_apps.sh" "$@"
             run_helper "install_gui_app.sh"
@@ -155,6 +161,7 @@ main() {
             7) dispatch_action "--update" ;;
             8) dispatch_action "--backup" ;;
             9) dispatch_action "--doctor" ;;
+            m|M) dispatch_action "--macos-reboot" ;;
             a|A) dispatch_action "--gui" ;;
             0|q|Q)
                 printf '\nExiting.\n'

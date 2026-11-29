@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/share/plasma/shells/org.kde.plasma.desktop/contents/logout/LogoutControls.qml
+
+[Action]
+Description = Re-applying Restart to macOS button to KDE Plasma logout screen...
+When = PostTransaction
+Exec = /usr/local/bin/patch-plasma-macos-logout.py

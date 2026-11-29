@@ -104,8 +104,42 @@ for kwin_dir in toshy-dbus-notifyactivewindow applicationswitcher; do
 done
 printf '\n'
 
-# 5. Key Apps & Packages
-printf '%b5. Key Applications:%b\n' "$YELLOW" "$NC"
+# 5. Restart to macOS (aurora-bless & KDE Plasma Logout)
+printf '%b5. Restart to macOS (aurora-bless & KDE Plasma Logout):%b\n' "$YELLOW" "$NC"
+if command -v aurora-bless >/dev/null 2>&1; then
+    ok_badge "aurora-bless installed ($(command -v aurora-bless))"
+else
+    warn_badge "aurora-bless missing"
+fi
+if [[ -x /usr/local/bin/reboot-to-macos ]]; then
+    ok_badge "Helper script installed: /usr/local/bin/reboot-to-macos"
+else
+    warn_badge "Helper script missing: /usr/local/bin/reboot-to-macos"
+fi
+if [[ -f "$HOME/.local/share/applications/reboot-macos.desktop" ]]; then
+    ok_badge "Desktop shortcut installed: reboot-macos.desktop"
+else
+    warn_badge "Desktop shortcut missing: ~/.local/share/applications/reboot-macos.desktop"
+fi
+if [[ -f /etc/pacman.d/hooks/99-plasma-macos-reboot.hook ]]; then
+    ok_badge "Pacman hook installed: 99-plasma-macos-reboot.hook"
+else
+    warn_badge "Pacman hook missing: /etc/pacman.d/hooks/99-plasma-macos-reboot.hook"
+fi
+if grep -q 'rebootMacosButton' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/logout/LogoutControls.qml 2>/dev/null; then
+    ok_badge "KDE Plasma Logout screen patched with Restart to macOS"
+else
+    warn_badge "KDE Plasma Logout screen not patched (rebootMacosButton missing)"
+fi
+if sudo -n -l 2>/dev/null | grep -Fq '/usr/bin/aurora-bless --next --set-boot-macos --yes'; then
+    ok_badge "Passwordless sudoers rule active for aurora-bless"
+else
+    warn_badge "Passwordless sudoers rule missing for aurora-bless"
+fi
+printf '\n'
+
+# 6. Key Apps & Packages
+printf '%b6. Key Applications:%b\n' "$YELLOW" "$NC"
 for pkg in git steam aurora-steam-native cloudflare-warp-bin; do
     if pacman -Q "$pkg" >/dev/null 2>&1; then
         ok_badge "pacman: $pkg ($(pacman -Q "$pkg" | awk '{print $2}'))"

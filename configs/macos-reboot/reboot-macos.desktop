@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Restart to macOS
+Comment=Reboot once into macOS via aurora-bless
+Exec=/usr/local/bin/reboot-to-macos
+Icon=system-reboot
+Type=Application
+Categories=System;
+Terminal=false
+Keywords=macos;apple;reboot;restart;boot;

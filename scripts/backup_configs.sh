@@ -41,6 +41,11 @@ copy_if_exists "$HOME/.config/kwinrc" "$REPO_DIR/configs/kde/kwinrc" 0644
 copy_if_exists "$HOME/.config/kglobalshortcutsrc" "$REPO_DIR/configs/kde/kglobalshortcutsrc" 0644
 copy_if_exists "$HOME/.bashrc" "$REPO_DIR/configs/shell/.bashrc" 0644
 
+copy_if_exists "/usr/local/bin/reboot-to-macos" "$REPO_DIR/configs/macos-reboot/reboot-to-macos" 0755
+copy_if_exists "/usr/local/bin/patch-plasma-macos-logout.py" "$REPO_DIR/configs/macos-reboot/patch-plasma-macos-logout.py" 0755
+copy_if_exists "/etc/pacman.d/hooks/99-plasma-macos-reboot.hook" "$REPO_DIR/configs/macos-reboot/99-plasma-macos-reboot.hook" 0644
+copy_if_exists "$HOME/.local/share/applications/reboot-macos.desktop" "$REPO_DIR/configs/macos-reboot/reboot-macos.desktop" 0644
+
 toshy_db="$HOME/.config/toshy/toshy_user_preferences.sqlite"
 if [[ -f "$toshy_db" ]] && command -v python3 >/dev/null 2>&1; then
     mkdir -p "$REPO_DIR/configs/toshy"

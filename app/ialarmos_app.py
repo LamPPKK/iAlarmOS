@@ -91,6 +91,26 @@ def collect_status():
     steamacos_installed = rc_sc == 0
     gamescope_installed = shutil.which("gamescope") is not None
 
+    # Restart to macOS status
+    aurora_bless_ok = shutil.which("aurora-bless") is not None
+    reboot_script_ok = Path("/usr/local/bin/reboot-to-macos").is_file()
+    reboot_desktop_ok = (Path.home() / ".local/share/applications/reboot-macos.desktop").is_file()
+    reboot_hook_ok = Path("/etc/pacman.d/hooks/99-plasma-macos-reboot.hook").is_file()
+    logout_qml = Path("/usr/share/plasma/shells/org.kde.plasma.desktop/contents/logout/LogoutControls.qml")
+    logout_patched = False
+    if logout_qml.is_file():
+        try:
+            logout_patched = "rebootMacosButton" in logout_qml.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            logout_patched = False
+    macos_reboot_installed = (
+        aurora_bless_ok
+        and reboot_script_ok
+        and reboot_desktop_ok
+        and reboot_hook_ok
+        and logout_patched
+    )
+
     # Core apps status
     rc_apps, _ = run_cmd(["pacman", "-Q", "git", "steam", "firefox"])
     apps_installed = rc_apps == 0
@@ -110,6 +130,14 @@ def collect_status():
         "steamacos": {
             "installed": steamacos_installed,
             "gamescope": gamescope_installed,
+        },
+        "macos_reboot": {
+            "installed": macos_reboot_installed,
+            "aurora_bless": aurora_bless_ok,
+            "script": reboot_script_ok,
+            "desktop": reboot_desktop_ok,
+            "hook": reboot_hook_ok,
+            "logout_patched": logout_patched,
         },
         "apps": {"installed": apps_installed},
     }
@@ -308,6 +336,20 @@ class IAlarmOSWindow(Adw.ApplicationWindow):
         self.steamacos_row.add_suffix(steamacos_test_btn)
         self.svc_group.add(self.steamacos_row)
 
+        # Restart to macOS row
+        self.macos_reboot_row = Adw.ActionRow(
+            title="Restart to macOS (aurora-bless)",
+            subtitle="Bless macOS for next boot via Launcher or KDE Logout screen",
+        )
+        self.macos_reboot_badge = make_badge("...", "badge-warn")
+        self.macos_reboot_btn = Gtk.Button(label="Restart to macOS")
+        self.macos_reboot_btn.set_valign(Gtk.Align.CENTER)
+        self.macos_reboot_btn.add_css_class("destructive-action")
+        self.macos_reboot_btn.connect("clicked", self.on_restart_to_macos)
+        self.macos_reboot_row.add_suffix(self.macos_reboot_badge)
+        self.macos_reboot_row.add_suffix(self.macos_reboot_btn)
+        self.svc_group.add(self.macos_reboot_row)
+
         box.append(self.svc_group)
         return self._scroll_page(box)
 
@@ -337,6 +379,12 @@ class IAlarmOSWindow(Adw.ApplicationWindow):
                 "macOS Keyboard (Toshy + KWin Scripts)",
                 "Installs Toshy keymapper, udev/uinput rules, and macOS-style shortcuts",
                 str(REPO_DIR / "scripts/setup_mac_keyboard.sh"),
+            ),
+            (
+                "macos_reboot",
+                "Restart to macOS Shortcut & KDE Logout Button",
+                "Installs reboot-to-macos, desktop launcher, sudoers rule & pacman hook",
+                str(REPO_DIR / "scripts/setup_macos_reboot.sh"),
             ),
             (
                 "steamacos",
@@ -493,11 +541,19 @@ class IAlarmOSWindow(Adw.ApplicationWindow):
         else:
             self._set_badge(self.steamacos_badge, "Missing", "badge-warn")
 
+        mr = data["macos_reboot"]
+        if mr["installed"]:
+            self._set_badge(self.macos_reboot_badge, "Ready", "badge-ok")
+        else:
+            self._set_badge(self.macos_reboot_badge, "Needs Setup", "badge-warn")
+        self.macos_reboot_btn.set_sensitive(bool(mr["script"]))
+
         # Update installer tab badges
         installed_map = {
             "warp": warp["installed"],
             "fcitx5": fcitx["installed"],
             "toshy": toshy["installed"],
+            "macos_reboot": mr["installed"],
             "steamacos": sc["installed"] and sc["gamescope"],
             "apps": data["apps"]["installed"],
         }
@@ -583,6 +639,43 @@ class IAlarmOSWindow(Adw.ApplicationWindow):
             ),
         ]
         self.run_in_app(cmd, "Connectivity & WARP Trace Test", refresh_after=True)
+
+    def on_restart_to_macos(self, *_):
+        if hasattr(Adw, "AlertDialog"):
+            dialog = Adw.AlertDialog(
+                heading="Restart to macOS?",
+                body="This will bless macOS for the next boot via aurora-bless and restart immediately.",
+            )
+            dialog.add_response("cancel", "Cancel")
+            dialog.add_response("restart", "Restart")
+            dialog.set_response_appearance("restart", Adw.ResponseAppearance.DESTRUCTIVE)
+            dialog.set_default_response("cancel")
+            dialog.set_close_response("cancel")
+
+            def on_response(_dlg, response):
+                if response == "restart":
+                    self.run_in_app(["/usr/local/bin/reboot-to-macos"], "Restart to macOS")
+
+            dialog.connect("response", on_response)
+            dialog.present(self)
+        else:
+            dialog = Gtk.AlertDialog(
+                message="Restart to macOS?",
+                detail="This will bless macOS for the next boot via aurora-bless and restart immediately.",
+            )
+            dialog.set_buttons(["Cancel", "Restart"])
+            dialog.set_cancel_button(0)
+            dialog.set_default_button(0)
+
+            def on_choose(dlg, res):
+                try:
+                    idx = dlg.choose_finish(res)
+                except Exception:
+                    return
+                if idx == 1:
+                    self.run_in_app(["/usr/local/bin/reboot-to-macos"], "Restart to macOS")
+
+            dialog.choose(self, None, on_choose)
 
     def on_view_shortcuts(self, *_):
         md_path = REPO_DIR / "SHORTCUTS.md"
